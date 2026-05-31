@@ -1,0 +1,3348 @@
+bash
+
+cat > /mnt/user-data/outputs/omni_eye_dashboard.html << 'HTMLEOF' <!DOCTYPE html>
+  <html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OMNI EYE — Mission Control</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap"
+      rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #020b14;
+        --bg2: #030f1e;
+        --panel: #071526;
+        --card: #0a1d30;
+        --border: #0d3a5c;
+        --dim: #0d2a40;
+        --accent: #00c8f0;
+        --accent2: #00e87a;
+        --warn: #ffb800;
+        --danger: #ff4444;
+        --flame: #ff6a00;
+        --text: #a8d4f0;
+        --muted: #2a5a78;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Exo 2', sans-serif;
+        min-height: 100vh;
+        overflow-x: hidden;
+        background-image:
+          radial-gradient(ellipse 90% 60% at 50% -5%, #001d3d 0%, transparent 65%),
+          repeating-linear-gradient(0deg, transparent, transparent 39px, #0d2a4015 40px),
+          repeating-linear-gradient(90deg, transparent, transparent 39px, #0d2a4015 40px);
+      }
+
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 999;
+        background: repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(0, 0, 0, 0.08) 3px, rgba(0, 0, 0, 0.08) 4px);
+      }
+
+      body.flame-alert {
+        animation: flamebody 1s ease infinite;
+      }
+
+      @keyframes flamebody {
+
+        0%,
+        100% {
+          background-color: #020b14
+        }
+
+        50% {
+          background-color: #1a0500
+        }
+      }
+
+      @keyframes flash {
+
+        0%,
+        100% {
+          opacity: 1
+        }
+
+        50% {
+          opacity: .45
+        }
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(14px)
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0)
+        }
+      }
+
+      @keyframes pulse {
+
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1)
+        }
+
+        50% {
+          opacity: .3;
+          transform: scale(.6)
+        }
+      }
+
+      @keyframes sweep {
+        from {
+          transform: rotate(0deg)
+        }
+
+        to {
+          transform: rotate(360deg)
+        }
+      }
+
+      /* ── HEADER ── */
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 28px;
+        background: rgba(3, 15, 30, 0.93);
+        border-bottom: 1px solid var(--border);
+        backdrop-filter: blur(12px);
+      }
+
+      .logo {
+        font-family: 'Orbitron', monospace;
+        font-size: 1.1rem;
+        font-weight: 900;
+        letter-spacing: 0.22em;
+        color: var(--accent);
+        text-shadow: 0 0 20px var(--accent);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .live-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--accent2);
+        box-shadow: 0 0 12px var(--accent2);
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+
+      .header-center {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .status-pill {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.6rem;
+        font-weight: 700;
+        letter-spacing: 0.15em;
+        padding: 5px 14px;
+        border-radius: 20px;
+        border: 1px solid var(--muted);
+        color: var(--muted);
+        transition: all 0.4s;
+      }
+
+      .status-pill.moving {
+        color: var(--accent2);
+        border-color: var(--accent2);
+        box-shadow: 0 0 12px #00e87a44;
+      }
+
+      .status-pill.stopped {
+        color: var(--warn);
+        border-color: var(--warn);
+        box-shadow: 0 0 12px #ffb80044;
+      }
+
+      .header-meta {
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.65rem;
+        color: var(--muted);
+        text-align: right;
+        line-height: 2;
+      }
+
+      .header-meta span {
+        color: var(--accent2);
+      }
+
+      .demo-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.52rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        padding: 4px 12px;
+        border-radius: 20px;
+        background: #ffb80018;
+        color: var(--warn);
+        border: 1px solid #ffb80055;
+      }
+
+      /* ── BANNERS ── */
+      #alert-banner {
+        display: none;
+        margin: 16px 28px 0;
+        padding: 12px 20px;
+        background: #1a060622;
+        border: 1px solid var(--danger);
+        border-radius: 4px;
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.75rem;
+        color: var(--danger);
+        animation: flash 0.7s ease infinite;
+        letter-spacing: 0.1em;
+        align-items: center;
+        gap: 12px;
+      }
+
+      #alert-banner.active {
+        display: flex;
+      }
+
+      #flame-banner {
+        display: none;
+        margin: 10px 28px 0;
+        padding: 14px 20px;
+        border-radius: 4px;
+        align-items: center;
+        gap: 14px;
+        background: linear-gradient(135deg, #1a0500, #2a0800);
+        border: 1px solid var(--flame);
+        box-shadow: 0 0 30px #ff6a0033, inset 0 0 20px #ff6a0008;
+        animation: flameflash 0.6s ease infinite;
+      }
+
+      #flame-banner.active {
+        display: flex;
+      }
+
+      @keyframes flameflash {
+
+        0%,
+        100% {
+          opacity: 1;
+          box-shadow: 0 0 30px #ff6a0033
+        }
+
+        50% {
+          opacity: .7;
+          box-shadow: 0 0 60px #ff6a0077
+        }
+      }
+
+      .flame-icon-wrap {
+        font-size: 2rem;
+        line-height: 1;
+        animation: flamewave 0.5s ease infinite alternate;
+      }
+
+      @keyframes flamewave {
+        from {
+          transform: scale(1) rotate(-5deg)
+        }
+
+        to {
+          transform: scale(1.15) rotate(5deg)
+        }
+      }
+
+      .flame-text {
+        flex: 1;
+      }
+
+      .flame-title {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.85rem;
+        font-weight: 900;
+        color: var(--flame);
+        letter-spacing: 0.2em;
+        text-shadow: 0 0 16px var(--flame);
+      }
+
+      .flame-sub {
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.65rem;
+        color: #ff9955;
+        margin-top: 4px;
+        letter-spacing: 0.08em;
+      }
+
+      .flame-readings {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+
+      .flame-reading {
+        text-align: center;
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.58rem;
+        color: #ff9955;
+      }
+
+      .flame-reading b {
+        display: block;
+        font-family: 'Orbitron', monospace;
+        font-size: 1rem;
+        color: var(--flame);
+        letter-spacing: 0.05em;
+      }
+
+      /* ── GRID ── */
+      .dashboard {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 18px;
+        padding: 22px 28px;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      @media (max-width:1100px) {
+        .dashboard {
+          grid-template-columns: 1fr 1fr
+        }
+
+        .sensor-block,
+        .ctrl-block,
+        .flame-block,
+        .cam-block {
+          grid-column: span 2
+        }
+      }
+
+      @media (max-width:640px) {
+        .dashboard {
+          grid-template-columns: 1fr;
+          padding: 14px;
+          gap: 12px
+        }
+
+        .sensor-block,
+        .ctrl-block,
+        .flame-block,
+        .cam-block {
+          grid-column: span 1
+        }
+
+        header {
+          padding: 12px 14px
+        }
+
+        .header-meta {
+          display: none
+        }
+
+        #flame-banner,
+        #alert-banner {
+          margin: 8px 14px 0
+        }
+      }
+
+      /* ── PANEL ── */
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 20px;
+        position: relative;
+        overflow: hidden;
+        animation: fadeUp 0.5s ease both;
+        transition: border-color 0.4s, box-shadow 0.4s;
+      }
+
+      .panel::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1.5px;
+        background: linear-gradient(90deg, transparent, var(--accent), transparent);
+        opacity: 0.5;
+        transition: background 0.4s;
+      }
+
+      .panel::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 7px;
+        height: 7px;
+        border-top: 2px solid var(--accent);
+        border-left: 2px solid var(--accent);
+      }
+
+      .panel.flame-active {
+        border-color: var(--flame) !important;
+        box-shadow: 0 0 30px #ff6a0033, inset 0 0 20px #ff6a0005;
+      }
+
+      .panel.flame-active::before {
+        background: linear-gradient(90deg, transparent, var(--flame), transparent) !important;
+        opacity: 0.8;
+      }
+
+      .panel-lbl {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.55rem;
+        letter-spacing: 0.28em;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .panel-lbl::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, var(--dim), transparent);
+      }
+
+      /* ── SENSORS ── */
+      .sensor-block {
+        grid-column: span 2;
+        animation-delay: 0.05s;
+      }
+
+      .sensor-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 12px;
+      }
+
+      @media (max-width:640px) {
+        .sensor-grid {
+          grid-template-columns: 1fr 1fr
+        }
+      }
+
+      .sensor-card {
+        background: var(--card);
+        border: 1px solid var(--dim);
+        border-radius: 3px;
+        padding: 14px 12px;
+        transition: border-color 0.3s, box-shadow 0.3s;
+      }
+
+      .sensor-card:hover {
+        border-color: #00c8f055;
+        box-shadow: 0 0 16px #00c8f011;
+      }
+
+      .s-name {
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.58rem;
+        color: var(--muted);
+        letter-spacing: 0.12em;
+        margin-bottom: 8px;
+      }
+
+      .s-val {
+        font-family: 'Orbitron', monospace;
+        font-size: 1.7rem;
+        font-weight: 700;
+        color: var(--accent);
+        line-height: 1;
+        transition: color 0.4s, text-shadow 0.4s;
+      }
+
+      .s-val.ok {
+        color: var(--accent2);
+        text-shadow: 0 0 12px #00e87a44;
+      }
+
+      .s-val.warn {
+        color: var(--warn);
+        text-shadow: 0 0 12px #ffb80044;
+      }
+
+      .s-val.danger {
+        color: var(--danger);
+        text-shadow: 0 0 12px #ff444444;
+        animation: flash 0.75s ease infinite;
+      }
+
+      .s-unit {
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.58rem;
+        color: var(--muted);
+        margin-top: 5px;
+      }
+
+      .motion-large {
+        font-family: 'Orbitron', monospace;
+        font-size: 1rem;
+        font-weight: 700;
+        margin-top: 6px;
+        transition: color 0.4s;
+      }
+
+      .badge {
+        display: inline-block;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.48rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        padding: 2px 8px;
+        border-radius: 2px;
+        margin-top: 8px;
+        transition: all 0.4s;
+      }
+
+      .badge.ok {
+        background: #00e87a18;
+        color: var(--accent2);
+        border: 1px solid #00e87a55;
+      }
+
+      .badge.warn {
+        background: #ffb80018;
+        color: var(--warn);
+        border: 1px solid #ffb80055;
+      }
+
+      .badge.danger {
+        background: #ff444418;
+        color: var(--danger);
+        border: 1px solid #ff444455;
+      }
+
+      .badge.clear {
+        background: #00c8f018;
+        color: var(--accent);
+        border: 1px solid #00c8f055;
+      }
+
+      .badge.none {
+        background: var(--card);
+        color: var(--muted);
+        border: 1px solid var(--dim);
+      }
+
+      .badge.flame {
+        background: #ff6a0022;
+        color: var(--flame);
+        border: 1px solid #ff6a0077;
+        animation: flash 0.6s ease infinite;
+      }
+
+      .bar-track {
+        height: 5px;
+        background: var(--dim);
+        border-radius: 3px;
+        margin-top: 10px;
+        overflow: hidden;
+      }
+
+      .bar-fill {
+        height: 100%;
+        border-radius: 3px;
+        transition: width 0.6s ease, background 0.4s ease;
+      }
+
+      /* ════════════════════════════════════════════
+       CAMERA PANEL
+    ════════════════════════════════════════════ */
+      .cam-block {
+        grid-column: span 3;
+        animation-delay: 0.07s;
+      }
+
+      @media (max-width:1100px) {
+        .cam-block {
+          grid-column: span 2
+        }
+      }
+
+      @media (max-width:640px) {
+        .cam-block {
+          grid-column: span 1
+        }
+      }
+
+      .cam-layout {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 16px;
+      }
+
+      @media (max-width:900px) {
+        .cam-layout {
+          grid-template-columns: 1fr
+        }
+      }
+
+      .cam-viewport {
+        position: relative;
+        background: #000;
+        border: 1px solid var(--dim);
+        border-radius: 3px;
+        overflow: hidden;
+        aspect-ratio: 4/3;
+        min-height: 240px;
+      }
+
+      #cam-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+      }
+
+      #cam-webcam {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+      }
+
+      .cam-offline {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #020c16;
+        gap: 12px;
+      }
+
+      .cam-offline-icon {
+        font-size: 42px;
+        color: var(--dim);
+      }
+
+      .cam-offline-txt {
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.68rem;
+        color: var(--muted);
+        letter-spacing: 0.12em;
+        text-align: center;
+        line-height: 2;
+      }
+
+      .cam-corner {
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        pointer-events: none;
+        z-index: 5;
+      }
+
+      .cam-corner.tl {
+        top: 8px;
+        left: 8px;
+        border-top: 2px solid var(--accent);
+        border-left: 2px solid var(--accent);
+      }
+
+      .cam-corner.tr {
+        top: 8px;
+        right: 8px;
+        border-top: 2px solid var(--accent);
+        border-right: 2px solid var(--accent);
+      }
+
+      .cam-corner.bl {
+        bottom: 8px;
+        left: 8px;
+        border-bottom: 2px solid var(--accent);
+        border-left: 2px solid var(--accent);
+      }
+
+      .cam-corner.br {
+        bottom: 8px;
+        right: 8px;
+        border-bottom: 2px solid var(--accent);
+        border-right: 2px solid var(--accent);
+      }
+
+      .cam-live-badge {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: 'Orbitron', monospace;
+        font-size: 0.52rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        padding: 3px 12px;
+        border-radius: 2px;
+        z-index: 6;
+        background: rgba(255, 68, 68, 0.18);
+        border: 1px solid var(--danger);
+        color: var(--danger);
+        display: none;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .cam-live-badge.active {
+        display: flex;
+      }
+
+      .cam-live-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--danger);
+        animation: pulse 1s ease-in-out infinite;
+      }
+
+      .cam-hud-bar {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 14px;
+        background: linear-gradient(transparent, rgba(2, 8, 20, 0.85));
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.6rem;
+        color: #4a8aaa;
+        pointer-events: none;
+      }
+
+      .cam-hud-bar span {
+        color: var(--accent);
+      }
+
+      .cam-crosshair {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 4;
+        display: none;
+      }
+
+      .cam-crosshair.active {
+        display: block;
+      }
+
+      .cam-crosshair::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background: rgba(0, 200, 240, 0.35);
+        transform: translateX(-50%);
+      }
+
+      .cam-crosshair::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: rgba(0, 200, 240, 0.35);
+        transform: translateY(-50%);
+      }
+
+      .cam-center-dot {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(0, 232, 122, 0.7);
+        transform: translate(-50%, -50%);
+      }
+
+      .cam-viewport.nightvision #cam-img,
+      .cam-viewport.nightvision #cam-webcam {
+        filter: hue-rotate(90deg) saturate(0) brightness(1.3) sepia(1) hue-rotate(70deg);
+      }
+
+      .cam-controls {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+
+      .cam-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.52rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        padding: 7px 14px;
+        border-radius: 3px;
+        border: 1px solid var(--dim);
+        background: var(--card);
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .cam-btn i {
+        font-size: 15px;
+      }
+
+      .cam-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: #0d2f4e;
+      }
+
+      .cam-btn.active {
+        border-color: var(--accent2);
+        color: var(--accent2);
+        background: #00e87a12;
+      }
+
+      .cam-btn.danger-btn {
+        border-color: #ff444455;
+        color: var(--danger);
+      }
+
+      .cam-btn.danger-btn:hover {
+        border-color: var(--danger);
+        background: #ff444412;
+      }
+
+      .cam-source-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+
+      .cam-source-label {
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.6rem;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+        white-space: nowrap;
+      }
+
+      .cam-url-input {
+        flex: 1;
+        min-width: 160px;
+        padding: 7px 10px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 3px;
+        color: var(--text);
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.75rem;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      .cam-url-input:focus {
+        border-color: var(--accent);
+      }
+
+      .cam-url-input::placeholder {
+        color: var(--muted);
+      }
+
+      .cam-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .snap-strip {
+        background: var(--card);
+        border: 1px solid var(--dim);
+        border-radius: 3px;
+        padding: 12px;
+      }
+
+      .snap-lbl {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.52rem;
+        letter-spacing: 0.2em;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+
+      .snap-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        min-height: 70px;
+      }
+
+      .snap-thumb {
+        border-radius: 2px;
+        border: 1px solid var(--dim);
+        overflow: hidden;
+        background: var(--bg2);
+        cursor: pointer;
+        transition: border-color 0.2s;
+        aspect-ratio: 4/3;
+        position: relative;
+      }
+
+      .snap-thumb:hover {
+        border-color: var(--accent);
+      }
+
+      .snap-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .snap-thumb .snap-ts {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.42rem;
+        color: var(--accent);
+        background: rgba(2, 8, 20, 0.75);
+        padding: 2px 4px;
+      }
+
+      .snap-empty {
+        grid-column: span 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.6rem;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+      }
+
+      .cam-stats {
+        background: var(--card);
+        border: 1px solid var(--dim);
+        border-radius: 3px;
+        padding: 12px;
+      }
+
+      .cam-stat-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--dim);
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.65rem;
+      }
+
+      .cam-stat-row:last-child {
+        border-bottom: none;
+      }
+
+      .cam-stat-k {
+        color: var(--muted);
+        font-size: 0.58rem;
+      }
+
+      .cam-stat-v {
+        color: var(--accent2);
+        font-family: 'Orbitron', monospace;
+        font-size: 0.6rem;
+      }
+
+      /* ── SNAP MODAL ── */
+      #snap-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 600;
+        background: rgba(0, 0, 0, 0.88);
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(6px);
+      }
+
+      #snap-modal.open {
+        display: flex;
+      }
+
+      .snap-modal-box {
+        background: var(--panel);
+        border: 1px solid var(--accent);
+        border-radius: 4px;
+        padding: 20px;
+        max-width: 92vw;
+        text-align: center;
+      }
+
+      #snap-modal-img {
+        max-width: 80vw;
+        max-height: 70vh;
+        border-radius: 3px;
+        border: 1px solid var(--dim);
+        display: block;
+        margin: 0 auto 14px;
+      }
+
+      .snap-modal-close {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.58rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        padding: 8px 20px;
+        border: 1px solid var(--accent);
+        background: #00c8f018;
+        border-radius: 3px;
+        color: var(--accent);
+        cursor: pointer;
+        margin-right: 8px;
+      }
+
+      .snap-modal-dl {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.58rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        padding: 8px 20px;
+        border: 1px solid var(--accent2);
+        background: #00e87a18;
+        border-radius: 3px;
+        color: var(--accent2);
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      /* ════════════════════════════════════════════
+       FLAME DETECTION PANEL
+    ════════════════════════════════════════════ */
+      .flame-block {
+        grid-column: span 3;
+        animation-delay: 0.06s;
+      }
+
+      @media (max-width:1100px) {
+        .flame-block {
+          grid-column: span 2
+        }
+      }
+
+      @media (max-width:640px) {
+        .flame-block {
+          grid-column: span 1
+        }
+      }
+
+      .flame-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+
+      @media (max-width:860px) {
+        .flame-layout {
+          grid-template-columns: 1fr 1fr
+        }
+      }
+
+      @media (max-width:540px) {
+        .flame-layout {
+          grid-template-columns: 1fr
+        }
+      }
+
+      .flame-gauge-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .flame-gauge {
+        position: relative;
+        width: 120px;
+        height: 120px;
+      }
+
+      .flame-gauge svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      .fg-bg {
+        fill: none;
+        stroke: var(--dim);
+        stroke-width: 8;
+        stroke-linecap: round;
+      }
+
+      .fg-fill {
+        fill: none;
+        stroke: var(--accent2);
+        stroke-width: 8;
+        stroke-linecap: round;
+        stroke-dasharray: 283;
+        stroke-dashoffset: 283;
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+        transition: stroke-dashoffset 0.6s ease, stroke 0.4s ease;
+      }
+
+      .flame-gauge-center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Orbitron', monospace;
+      }
+
+      .flame-gauge-emoji {
+        font-size: 1.6rem;
+        line-height: 1;
+      }
+
+      .flame-gauge-pct {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--accent);
+        margin-top: 2px;
+      }
+
+      .flame-gauge-lbl {
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.6rem;
+        color: var(--muted);
+        letter-spacing: 0.12em;
+        text-align: center;
+        margin-top: 4px;
+      }
+
+      .flame-zone {
+        background: var(--card);
+        border: 1px solid var(--dim);
+        border-radius: 3px;
+        padding: 14px 12px;
+        transition: all 0.4s;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .flame-zone::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--dim);
+        transition: background 0.4s;
+      }
+
+      .flame-zone.detected {
+        border-color: var(--flame);
+        background: linear-gradient(135deg, #1a0800, #0a1d30);
+        box-shadow: 0 0 20px #ff6a0022;
+        animation: zonepulse 0.8s ease infinite;
+      }
+
+      .flame-zone.detected::after {
+        background: var(--flame);
+      }
+
+      @keyframes zonepulse {
+
+        0%,
+        100% {
+          box-shadow: 0 0 16px #ff6a0022
+        }
+
+        50% {
+          box-shadow: 0 0 36px #ff6a0066
+        }
+      }
+
+      .fz-title {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.6rem;
+        font-weight: 700;
+        letter-spacing: 0.15em;
+        color: var(--muted);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .fz-title i {
+        font-size: 14px;
+      }
+
+      .fz-title.active {
+        color: var(--flame);
+        text-shadow: 0 0 10px var(--flame);
+      }
+
+      .fz-val {
+        font-family: 'Orbitron', monospace;
+        font-size: 1.4rem;
+        font-weight: 900;
+        color: var(--muted);
+        transition: color 0.4s, text-shadow 0.4s;
+      }
+
+      .fz-val.detected {
+        color: var(--flame);
+        text-shadow: 0 0 16px var(--flame);
+        animation: flash 0.6s ease infinite;
+      }
+
+      .fz-raw {
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.58rem;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+
+      .fz-bar-track {
+        height: 4px;
+        background: var(--dim);
+        border-radius: 2px;
+        margin-top: 10px;
+        overflow: hidden;
+      }
+
+      .fz-bar-fill {
+        height: 100%;
+        border-radius: 2px;
+        transition: width 0.6s, background 0.4s;
+      }
+
+      .flame-history-canvas {
+        width: 100%;
+        height: 90px;
+        display: block;
+        background: var(--card);
+        border: 1px solid var(--dim);
+        border-radius: 3px;
+      }
+
+      .flame-hist-lbl {
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.55rem;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+        margin-top: 6px;
+        text-align: center;
+      }
+
+      .fstat-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--dim);
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.65rem;
+      }
+
+      .fstat-row:last-child {
+        border-bottom: none;
+      }
+
+      .fstat-k {
+        color: var(--muted);
+        font-size: 0.58rem;
+      }
+
+      .fstat-v {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.62rem;
+        color: var(--accent2);
+      }
+
+      .fstat-v.alert {
+        color: var(--flame);
+        text-shadow: 0 0 8px var(--flame);
+      }
+
+      /* ════════════════════════════════════════════
+       SOUND ALERT CONTROLS
+    ════════════════════════════════════════════ */
+      .sound-panel {
+        background: var(--card);
+        border: 1px solid var(--dim);
+        border-radius: 3px;
+        padding: 12px;
+      }
+
+      .sound-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--dim);
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.65rem;
+      }
+
+      .sound-row:last-child {
+        border-bottom: none;
+      }
+
+      .sound-k {
+        color: var(--muted);
+        font-size: 0.58rem;
+      }
+
+      .sound-v {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.62rem;
+        color: var(--accent2);
+      }
+
+      /* Toggle switch */
+      .toggle-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .toggle {
+        position: relative;
+        width: 36px;
+        height: 20px;
+        cursor: pointer;
+      }
+
+      .toggle input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .toggle-slider {
+        position: absolute;
+        inset: 0;
+        background: var(--dim);
+        border-radius: 20px;
+        transition: background 0.3s;
+      }
+
+      .toggle-slider::before {
+        content: '';
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        left: 3px;
+        bottom: 3px;
+        background: #fff;
+        border-radius: 50%;
+        transition: transform 0.3s;
+      }
+
+      .toggle input:checked+.toggle-slider {
+        background: var(--accent2);
+      }
+
+      .toggle input:checked+.toggle-slider::before {
+        transform: translateX(16px);
+      }
+
+      .toggle-lbl {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.5rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        transition: color 0.3s;
+      }
+
+      .toggle input:checked~.toggle-lbl {
+        color: var(--accent2);
+      }
+
+      /* Volume slider */
+      .vol-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 80px;
+        height: 3px;
+        background: var(--dim);
+        border-radius: 2px;
+        outline: none;
+        cursor: pointer;
+      }
+
+      .vol-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--accent);
+        cursor: pointer;
+      }
+
+      /* Waveform bars (visual only) */
+      .sound-vis {
+        display: flex;
+        align-items: flex-end;
+        gap: 2px;
+        height: 24px;
+        margin-left: 8px;
+      }
+
+      .sound-bar {
+        width: 3px;
+        background: var(--dim);
+        border-radius: 1px;
+        transition: height 0.15s, background 0.3s;
+      }
+
+      .sound-vis.playing .sound-bar {
+        background: var(--accent2);
+      }
+
+      .sound-vis.alarm .sound-bar {
+        background: var(--flame);
+      }
+
+      /* ── CSV EXPORT PANEL ── */
+      .csv-panel {
+        background: var(--card);
+        border: 1px solid var(--dim);
+        border-radius: 3px;
+        padding: 12px;
+      }
+
+      .csv-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--dim);
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.65rem;
+      }
+
+      .csv-row:last-child {
+        border-bottom: none;
+      }
+
+      .csv-k {
+        color: var(--muted);
+        font-size: 0.58rem;
+      }
+
+      .csv-v {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.62rem;
+        color: var(--accent2);
+      }
+
+      .csv-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'Orbitron', monospace;
+        font-size: 0.5rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        padding: 6px 12px;
+        border-radius: 3px;
+        border: 1px solid var(--dim);
+        background: var(--panel);
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 10px;
+      }
+
+      .csv-btn i {
+        font-size: 14px;
+      }
+
+      .csv-btn:hover {
+        border-color: var(--accent2);
+        color: var(--accent2);
+      }
+
+      .csv-btn.export-btn {
+        border-color: #00e87a55;
+        color: var(--accent2);
+        background: #00e87a0a;
+      }
+
+      .csv-btn.export-btn:hover {
+        background: #00e87a18;
+        box-shadow: 0 0 10px #00e87a33;
+      }
+
+      .csv-btn.clear-btn {
+        border-color: #ff444433;
+        color: var(--danger);
+      }
+
+      .csv-btn.clear-btn:hover {
+        background: #ff444412;
+      }
+
+      .csv-btn-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      /* ── RADAR ── */
+      .radar-panel {
+        animation-delay: 0.1s;
+      }
+
+      .radar-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .radar-svg-wrap {
+        position: relative;
+        width: 130px;
+        height: 130px;
+      }
+
+      .radar-svg-wrap svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      .radar-sweep {
+        transform-origin: 65px 65px;
+        animation: sweep 3s linear infinite;
+      }
+
+      .dist-big {
+        font-family: 'Orbitron', monospace;
+        font-size: 2.2rem;
+        font-weight: 900;
+        color: var(--accent);
+        text-align: center;
+        transition: color 0.4s;
+      }
+
+      .dist-big.warn {
+        color: var(--warn);
+      }
+
+      .dist-big.danger {
+        color: var(--danger);
+        animation: flash 0.75s ease infinite;
+      }
+
+      .dist-label {
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.58rem;
+        color: var(--muted);
+        text-align: center;
+        letter-spacing: 0.15em;
+        margin-bottom: 6px;
+      }
+
+      /* ── CONTROLS ── */
+      .ctrl-block {
+        grid-column: span 2;
+        animation-delay: 0.15s;
+      }
+
+      .ctrl-inner {
+        display: flex;
+        gap: 32px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .dpad {
+        display: grid;
+        grid-template-columns: 82px 82px 82px;
+        grid-template-rows: 82px 82px 82px;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        background: var(--card);
+        border: 1px solid var(--dim);
+        border-radius: 5px;
+        color: var(--text);
+        font-family: 'Orbitron', monospace;
+        font-size: 0.52rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        user-select: none;
+      }
+
+      .btn i {
+        font-size: 24px;
+      }
+
+      .btn:hover {
+        background: #0d2f4e;
+        border-color: var(--accent);
+        color: var(--accent);
+        box-shadow: 0 0 18px #00c8f033, inset 0 0 14px #00c8f00a;
+        transform: scale(1.06);
+      }
+
+      .btn:active {
+        transform: scale(0.94);
+      }
+
+      .btn-fwd {
+        grid-column: 2;
+        grid-row: 1;
+        border-color: #00e87a33;
+      }
+
+      .btn-left {
+        grid-column: 1;
+        grid-row: 2;
+      }
+
+      .btn-stop {
+        grid-column: 2;
+        grid-row: 2;
+        background: #160d00;
+        border-color: #ffb80055;
+        color: var(--warn);
+      }
+
+      .btn-stop:hover {
+        background: #241400;
+        border-color: var(--warn);
+        color: var(--warn);
+        box-shadow: 0 0 18px #ffb80044, inset 0 0 14px #ffb8000a;
+      }
+
+      .btn-right {
+        grid-column: 3;
+        grid-row: 2;
+      }
+
+      .btn-back {
+        grid-column: 2;
+        grid-row: 3;
+        border-color: #ff444433;
+      }
+
+      .ctrl-side {
+        flex: 1;
+        min-width: 200px;
+      }
+
+      .ctrl-row {
+        margin-bottom: 18px;
+      }
+
+      .ctrl-row-lbl {
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.6rem;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+        margin-bottom: 8px;
+      }
+
+      .speed-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 4px;
+        background: var(--dim);
+        border-radius: 2px;
+        outline: none;
+        cursor: pointer;
+      }
+
+      .speed-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--accent);
+        cursor: pointer;
+        box-shadow: 0 0 10px var(--accent);
+        transition: transform 0.15s;
+      }
+
+      .speed-slider::-webkit-slider-thumb:hover {
+        transform: scale(1.3);
+      }
+
+      .speed-val {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.75rem;
+        color: var(--accent);
+        margin-top: 6px;
+        text-align: right;
+      }
+
+      .mode-btns {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .mode-btn {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.5rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        padding: 7px 14px;
+        border: 1px solid var(--dim);
+        border-radius: 3px;
+        background: var(--card);
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .mode-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .mode-btn.active {
+        background: #00c8f018;
+        border-color: var(--accent);
+        color: var(--accent);
+        box-shadow: 0 0 10px #00c8f033;
+      }
+
+      .ctrl-hint {
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.58rem;
+        color: var(--muted);
+        margin-top: 16px;
+        letter-spacing: 0.08em;
+        border-top: 1px solid var(--dim);
+        padding-top: 12px;
+      }
+
+      .ctrl-hint kbd {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 3px;
+        border: 1px solid var(--dim);
+        background: var(--card);
+        font-size: 0.58rem;
+        margin: 0 3px;
+        color: var(--text);
+        font-family: 'Share Tech Mono', monospace;
+      }
+
+      /* ── TELEMETRY ── */
+      .telem-panel {
+        animation-delay: 0.2s;
+      }
+
+      .telem-list {
+        list-style: none;
+      }
+
+      .telem-list li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--dim);
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.72rem;
+      }
+
+      .telem-list li:last-child {
+        border-bottom: none;
+      }
+
+      .t-key {
+        color: var(--muted);
+        font-size: 0.62rem;
+        letter-spacing: 0.08em;
+      }
+
+      .t-val {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.68rem;
+        color: var(--accent2);
+        transition: color 0.3s;
+      }
+
+      .t-val.alert {
+        color: var(--flame) !important;
+        text-shadow: 0 0 8px var(--flame);
+      }
+
+      /* ── LOG ── */
+      .log-panel {
+        animation-delay: 0.25s;
+      }
+
+      .log-box {
+        background: var(--bg2);
+        border: 1px solid var(--dim);
+        border-radius: 3px;
+        padding: 12px 14px;
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.68rem;
+        line-height: 1.9;
+        max-height: 160px;
+        overflow-y: auto;
+        color: var(--muted);
+      }
+
+      .log-box::-webkit-scrollbar {
+        width: 4px;
+      }
+
+      .log-box::-webkit-scrollbar-track {
+        background: var(--dim);
+      }
+
+      .log-box::-webkit-scrollbar-thumb {
+        background: var(--border);
+      }
+
+      .log-entry {
+        display: block;
+      }
+
+      .log-entry.cmd {
+        color: var(--accent);
+      }
+
+      .log-entry.ok {
+        color: var(--accent2);
+      }
+
+      .log-entry.warn {
+        color: var(--warn);
+      }
+
+      .log-entry.danger {
+        color: var(--danger);
+      }
+
+      .log-entry.flame {
+        color: var(--flame);
+        font-weight: bold;
+      }
+
+      .log-entry.sys {
+        color: #1a4a66;
+      }
+
+      /* ── MAP ── */
+      .map-panel {
+        animation-delay: 0.28s;
+      }
+
+      #mini-map-canvas {
+        width: 100%;
+        height: 160px;
+        background: var(--card);
+        border: 1px solid var(--dim);
+        border-radius: 3px;
+        display: block;
+      }
+
+      /* ── MISC ── */
+      .refresh-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--dim);
+        z-index: 200;
+      }
+
+      .refresh-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent2), var(--accent));
+      }
+
+      footer {
+        text-align: center;
+        padding: 18px;
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.6rem;
+        color: var(--muted);
+        border-top: 1px solid var(--border);
+        margin-top: 8px;
+        letter-spacing: 0.08em;
+      }
+
+      footer b {
+        color: #00c8f044;
+        font-weight: 400;
+      }
+
+      /* ── MODAL ── */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 500;
+        background: rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-box {
+        background: var(--panel);
+        border: 1px solid var(--accent);
+        border-radius: 6px;
+        padding: 32px;
+        width: 420px;
+        max-width: 90vw;
+        box-shadow: 0 0 40px #00c8f022;
+        animation: fadeUp 0.3s ease;
+      }
+
+      .modal-title {
+        font-family: 'Orbitron', monospace;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--accent);
+        letter-spacing: 0.2em;
+        margin-bottom: 6px;
+      }
+
+      .modal-sub {
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.65rem;
+        color: var(--muted);
+        margin-bottom: 18px;
+        line-height: 1.7;
+      }
+
+      .modal-label {
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.62rem;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+        margin-bottom: 6px;
+      }
+
+      .modal-input {
+        width: 100%;
+        padding: 10px 12px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 3px;
+        color: var(--text);
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 0.85rem;
+        outline: none;
+        transition: border-color 0.2s;
+        margin-bottom: 14px;
+      }
+
+      .modal-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 10px #00c8f022;
+      }
+
+      .modal-btns {
+        display: flex;
+        gap: 10px;
+        margin-top: 4px;
+      }
+
+      .modal-btn-primary {
+        flex: 1;
+        padding: 10px;
+        background: #00c8f018;
+        border: 1px solid var(--accent);
+        border-radius: 3px;
+        color: var(--accent);
+        font-family: 'Orbitron', monospace;
+        font-size: 0.6rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .modal-btn-primary:hover {
+        background: #00c8f030;
+        box-shadow: 0 0 14px #00c8f033;
+      }
+
+      .modal-btn-secondary {
+        padding: 10px 18px;
+        background: transparent;
+        border: 1px solid var(--dim);
+        border-radius: 3px;
+        color: var(--muted);
+        font-family: 'Orbitron', monospace;
+        font-size: 0.6rem;
+        letter-spacing: 0.1em;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .modal-btn-secondary:hover {
+        border-color: var(--muted);
+        color: var(--text);
+      }
+    </style>
+  </head>
+
+  <body>
+
+    <!-- ══ CONFIG MODAL ══ -->
+    <div class="modal-overlay" id="config-modal">
+      <div class="modal-box">
+        <div class="modal-title">⚡ OMNI EYE</div>
+        <div class="modal-sub">
+          Enter your ESP32 IP to connect all sensors.<br>
+          Camera stream: <b style="color:var(--accent)">http://&lt;IP&gt;:81/stream</b><br>
+          Or use <b style="color:var(--warn)">DEMO MODE</b> with simulated data.
+        </div>
+        <div class="modal-label">// ESP32 IP ADDRESS</div>
+        <input class="modal-input" id="esp-ip" type="text" placeholder="e.g. 192.168.1.42" autocomplete="off"
+          spellcheck="false">
+        <div class="modal-label">// CAMERA STREAM URL (optional)</div>
+        <input class="modal-input" id="cam-ip-input" type="text" placeholder="e.g. http://192.168.1.42:81/stream"
+          autocomplete="off" spellcheck="false">
+        <div class="modal-btns">
+          <button class="modal-btn-primary" onclick="connectESP()">CONNECT</button>
+          <button class="modal-btn-secondary" onclick="startDemo()">DEMO MODE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SNAPSHOT MODAL ══ -->
+    <div id="snap-modal">
+      <div class="snap-modal-box">
+        <img id="snap-modal-img" src="" alt="Snapshot">
+        <div>
+          <button class="snap-modal-close"
+            onclick="document.getElementById('snap-modal').classList.remove('open')">CLOSE</button>
+          <a class="snap-modal-dl" id="snap-modal-dl" download="omni_snap.png">DOWNLOAD</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ HEADER ══ -->
+    <header>
+      <div class="logo">
+        <div class="live-dot"></div>OMNI EYE
+      </div>
+      <div class="header-center">
+        <div class="status-pill" id="status-pill">STANDBY</div>
+        <div class="demo-badge" id="mode-badge" style="display:none"><i class="ti ti-cpu" style="font-size:12px"></i>
+          DEMO</div>
+      </div>
+      <div class="header-meta">TARGET: <span id="hdr-ip">—</span><br>UPTIME: <span id="hdr-uptime">00:00:00</span></div>
+    </header>
+
+    <!-- ══ ALERT BANNERS ══ -->
+    <div id="alert-banner">
+      <i class="ti ti-alert-triangle" style="font-size:18px;flex-shrink:0"></i>
+      <span id="alert-text">⚠ CRITICAL ALERT</span>
+    </div>
+    <div id="flame-banner">
+      <div class="flame-icon-wrap">🔥</div>
+      <div class="flame-text">
+        <div class="flame-title">🚨 FLAME DETECTED</div>
+        <div class="flame-sub" id="flame-banner-sub">Fire signal detected — take immediate action!</div>
+      </div>
+      <div class="flame-readings">
+        <div class="flame-reading"><b id="fb-intensity">—</b>INTENSITY</div>
+        <div class="flame-reading"><b id="fb-zone">—</b>ZONE</div>
+        <div class="flame-reading"><b id="fb-count">0</b>ALERTS</div>
+      </div>
+    </div>
+
+    <!-- ══ DASHBOARD ══ -->
+    <div class="dashboard">
+
+      <!-- SENSORS -->
+      <div class="panel sensor-block">
+        <div class="panel-lbl">Environmental sensors</div>
+        <div class="sensor-grid">
+          <div class="sensor-card">
+            <div class="s-name">// TEMPERATURE</div>
+            <div class="s-val" id="s-temp">—</div>
+            <div class="s-unit">degrees Celsius</div>
+            <div class="badge none" id="b-temp">OFFLINE</div>
+          </div>
+          <div class="sensor-card">
+            <div class="s-name">// HUMIDITY</div>
+            <div class="s-val ok" id="s-hum">—</div>
+            <div class="s-unit">percent relative</div>
+            <div class="bar-track" style="margin-top:10px;">
+              <div class="bar-fill" id="bar-hum" style="width:0%;background:linear-gradient(90deg,#00c8f0,#00e87a);">
+              </div>
+            </div>
+          </div>
+          <div class="sensor-card">
+            <div class="s-name">// GAS / SMOKE (MQ2)</div>
+            <div class="s-val" id="s-gas">—</div>
+            <div class="s-unit">ADC raw value</div>
+            <div class="bar-track">
+              <div class="bar-fill" id="bar-gas" style="width:0%;background:#00e87a;"></div>
+            </div>
+            <div class="badge none" id="b-gas">OFFLINE</div>
+          </div>
+          <div class="sensor-card">
+            <div class="s-name">// PIR MOTION</div>
+            <div class="motion-large" id="s-motion" style="color:var(--muted);">—</div>
+            <div class="badge none" id="b-motion">OFFLINE</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RADAR -->
+      <div class="panel radar-panel">
+        <div class="panel-lbl">Proximity radar</div>
+        <div class="radar-wrap">
+          <div class="radar-svg-wrap">
+            <svg viewBox="0 0 130 130" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="65" cy="65" r="62" fill="none" stroke="#0d2a40" stroke-width="1" />
+              <circle cx="65" cy="65" r="41" fill="none" stroke="#0d2a40" stroke-width="0.7" />
+              <circle cx="65" cy="65" r="20" fill="none" stroke="#0d2a40" stroke-width="0.7" />
+              <line x1="65" y1="3" x2="65" y2="127" stroke="#0d2a40" stroke-width="0.5" />
+              <line x1="3" y1="65" x2="127" y2="65" stroke="#0d2a40" stroke-width="0.5" />
+              <g class="radar-sweep">
+                <line x1="65" y1="65" x2="127" y2="65" stroke="#00e87a" stroke-width="1.5" opacity="0.85" />
+                <line x1="65" y1="65" x2="115" y2="65" stroke="#00e87a" stroke-width="4" opacity="0.15" />
+              </g>
+              <circle cx="65" cy="65" r="4" fill="#00e87a" opacity="0.9" />
+              <circle id="radar-blip" cx="65" cy="20" r="3.5" fill="#ff4444" opacity="0"
+                style="transition:opacity .4s" />
+            </svg>
+          </div>
+          <div style="text-align:center;width:100%;">
+            <div class="dist-label">OBSTACLE DISTANCE</div>
+            <div class="dist-big" id="s-dist">—<span
+                style="font-size:1rem;color:var(--muted);margin-left:4px;">cm</span></div>
+            <div class="bar-track" style="margin-top:10px;">
+              <div class="bar-fill" id="bar-dist" style="width:0%;background:#00e87a;"></div>
+            </div>
+            <div class="badge clear" id="b-dist" style="margin-top:8px;">OFFLINE</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ CAMERA PANEL ══ -->
+      <div class="panel cam-block">
+        <div class="panel-lbl">📷 Live camera vision</div>
+        <div class="cam-layout">
+          <div>
+            <div class="cam-viewport" id="cam-viewport">
+              <div class="cam-corner tl"></div>
+              <div class="cam-corner tr"></div>
+              <div class="cam-corner bl"></div>
+              <div class="cam-corner br"></div>
+              <div class="cam-crosshair" id="cam-crosshair">
+                <div class="cam-center-dot"></div>
+              </div>
+              <img id="cam-img" src="" alt="Camera" onerror="camError()">
+              <video id="cam-webcam" autoplay muted playsinline></video>
+              <div class="cam-offline" id="cam-offline">
+                <div class="cam-offline-icon"><i class="ti ti-camera-off"></i></div>
+                <div class="cam-offline-txt">NO CAMERA SIGNAL<br>Enter stream URL or enable webcam</div>
+              </div>
+              <canvas id="cam-hud" style="position:absolute;inset:0;pointer-events:none;"></canvas>
+              <div class="cam-live-badge" id="cam-live-badge">
+                <div class="cam-live-dot"></div>LIVE
+              </div>
+              <div class="cam-hud-bar">
+                <span id="cam-hud-left">SRC: OFFLINE</span>
+                <span id="cam-hud-center" style="color:var(--accent2);">OMNI-CAM-01</span>
+                <span id="cam-hud-right">00:00:00</span>
+              </div>
+            </div>
+            <div class="cam-controls">
+              <button class="cam-btn" onclick="takeSnapshot()"><i class="ti ti-camera"></i>SNAPSHOT</button>
+              <button class="cam-btn" id="btn-crosshair" onclick="toggleCrosshair()"><i
+                  class="ti ti-crosshair"></i>CROSSHAIR</button>
+              <button class="cam-btn" id="btn-nv" onclick="toggleNightVision()"><i class="ti ti-moon"></i>NIGHT
+                VIS</button>
+              <button class="cam-btn" id="btn-webcam" onclick="toggleWebcam()"><i
+                  class="ti ti-device-camera-video"></i>WEBCAM</button>
+              <button class="cam-btn danger-btn" onclick="stopCamera()"><i class="ti ti-power"></i>STOP</button>
+            </div>
+            <div class="cam-source-row">
+              <span class="cam-source-label">// STREAM URL</span>
+              <input class="cam-url-input" id="cam-url-live" type="text" placeholder="http://192.168.x.x:81/stream">
+              <button class="cam-btn" onclick="connectCamURL()"><i class="ti ti-plug"></i>CONNECT</button>
+            </div>
+          </div>
+          <div class="cam-sidebar">
+            <div class="snap-strip">
+              <div class="snap-lbl">// SNAPSHOTS</div>
+              <div class="snap-grid" id="snap-grid">
+                <div class="snap-empty">NO SNAPSHOTS YET</div>
+              </div>
+            </div>
+            <div class="cam-stats">
+              <div class="cam-stat-row"><span class="cam-stat-k">SOURCE</span> <span class="cam-stat-v"
+                  id="cs-source">OFFLINE</span></div>
+              <div class="cam-stat-row"><span class="cam-stat-k">STATUS</span> <span class="cam-stat-v"
+                  id="cs-status">—</span></div>
+              <div class="cam-stat-row"><span class="cam-stat-k">SNAPSHOTS</span><span class="cam-stat-v"
+                  id="cs-snaps">0</span></div>
+              <div class="cam-stat-row"><span class="cam-stat-k">CROSSHAIR</span><span class="cam-stat-v"
+                  id="cs-xhair">OFF</span></div>
+              <div class="cam-stat-row"><span class="cam-stat-k">NIGHT VIS</span><span class="cam-stat-v"
+                  id="cs-nv">OFF</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ FLAME DETECTION PANEL ══ -->
+      <div class="panel flame-block" id="flame-panel">
+        <div class="panel-lbl">🔥 Flame detection system</div>
+        <div class="flame-layout">
+          <div class="flame-gauge-wrap">
+            <div class="flame-gauge">
+              <svg viewBox="0 0 100 100">
+                <circle class="fg-bg" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="0"
+                  transform="rotate(-90 50 50)" />
+                <circle class="fg-fill" id="fg-arc" cx="50" cy="50" r="45" />
+              </svg>
+              <div class="flame-gauge-center">
+                <div class="flame-gauge-emoji" id="fg-emoji">🟢</div>
+                <div class="flame-gauge-pct" id="fg-pct">0%</div>
+              </div>
+            </div>
+            <div class="flame-gauge-lbl" id="fg-lbl">SENSOR INTENSITY</div>
+            <div class="badge none" id="fg-badge">NO FLAME</div>
+          </div>
+          <div class="flame-zone" id="fz-front">
+            <div class="fz-title" id="fzt-front"><i class="ti ti-arrow-up"></i>FRONT SENSOR</div>
+            <div class="fz-val" id="fzv-front">CLEAR</div>
+            <div class="fz-raw">ADC: <span id="fzr-front">—</span></div>
+            <div class="fz-bar-track">
+              <div class="fz-bar-fill" id="fzb-front" style="width:0%;background:var(--accent2);"></div>
+            </div>
+          </div>
+          <div class="flame-zone" id="fz-left">
+            <div class="fz-title" id="fzt-left"><i class="ti ti-arrow-left"></i>LEFT SENSOR</div>
+            <div class="fz-val" id="fzv-left">CLEAR</div>
+            <div class="fz-raw">ADC: <span id="fzr-left">—</span></div>
+            <div class="fz-bar-track">
+              <div class="fz-bar-fill" id="fzb-left" style="width:0%;background:var(--accent2);"></div>
+            </div>
+          </div>
+          <div class="flame-zone" id="fz-right">
+            <div class="fz-title" id="fzt-right"><i class="ti ti-arrow-right"></i>RIGHT SENSOR</div>
+            <div class="fz-val" id="fzv-right">CLEAR</div>
+            <div class="fz-raw">ADC: <span id="fzr-right">—</span></div>
+            <div class="fz-bar-track">
+              <div class="fz-bar-fill" id="fzb-right" style="width:0%;background:var(--accent2);"></div>
+            </div>
+          </div>
+          <div class="flame-history" style="grid-column:span 2;">
+            <div
+              style="font-family:'Share Tech Mono',monospace;font-size:0.58rem;color:var(--muted);letter-spacing:0.1em;margin-bottom:8px;">
+              // INTENSITY HISTORY</div>
+            <canvas class="flame-history-canvas" id="flame-chart"></canvas>
+            <div class="flame-hist-lbl">LAST 40 READINGS — 2s INTERVAL</div>
+          </div>
+          <div class="flame-stats" style="grid-column:span 2;">
+            <div
+              style="font-family:'Share Tech Mono',monospace;font-size:0.58rem;color:var(--muted);letter-spacing:0.1em;margin-bottom:10px;">
+              // FLAME STATISTICS</div>
+            <div class="fstat-row"><span class="fstat-k">STATUS</span> <span class="fstat-v"
+                id="fs-status">MONITORING</span></div>
+            <div class="fstat-row"><span class="fstat-k">SENSOR TYPE</span> <span class="fstat-v">IR OPTICAL
+                (5CH)</span></div>
+            <div class="fstat-row"><span class="fstat-k">WAVELENGTH</span> <span class="fstat-v">760–1100 nm</span>
+            </div>
+            <div class="fstat-row"><span class="fstat-k">ACTIVE ZONE</span> <span class="fstat-v"
+                id="fs-zone">NONE</span></div>
+            <div class="fstat-row"><span class="fstat-k">ALERT COUNT</span> <span class="fstat-v"
+                id="fs-alerts">0</span></div>
+            <div class="fstat-row"><span class="fstat-k">LAST DETECTED</span><span class="fstat-v"
+                id="fs-last">NEVER</span></div>
+            <div class="fstat-row"><span class="fstat-k">MAX INTENSITY</span> <span class="fstat-v"
+                id="fs-max">0%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTROLS -->
+      <div class="panel ctrl-block">
+        <div class="panel-lbl">Drive controls</div>
+        <div class="ctrl-inner">
+          <div class="dpad">
+            <button class="btn btn-fwd" onclick="sendCmd('forward')" title="W/↑"><i
+                class="ti ti-arrow-up"></i>FWD</button>
+            <button class="btn btn-left" onclick="sendCmd('left')" title="A/←"><i
+                class="ti ti-arrow-left"></i>LEFT</button>
+            <button class="btn btn-stop" onclick="sendCmd('stop')" title="Space"><i
+                class="ti ti-square"></i>STOP</button>
+            <button class="btn btn-right" onclick="sendCmd('right')" title="D/→"><i
+                class="ti ti-arrow-right"></i>RIGHT</button>
+            <button class="btn btn-back" onclick="sendCmd('backward')" title="X/↓"><i
+                class="ti ti-arrow-down"></i>BACK</button>
+          </div>
+          <div class="ctrl-side">
+            <div class="ctrl-row">
+              <div class="ctrl-row-lbl">// MOTOR SPEED</div>
+              <input type="range" class="speed-slider" id="speed-slider" min="0" max="255" value="180" step="1"
+                oninput="updateSpeed(this.value)">
+              <div class="speed-val" id="speed-val">180 / 255 PWM</div>
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-row-lbl">// DRIVE MODE</div>
+              <div class="mode-btns">
+                <button class="mode-btn active" onclick="setMode(this,'NORMAL')">NORMAL</button>
+                <button class="mode-btn" onclick="setMode(this,'TURBO')">TURBO</button>
+                <button class="mode-btn" onclick="setMode(this,'CAREFUL')">CAREFUL</button>
+              </div>
+            </div>
+            <div class="ctrl-hint">
+              Keyboard: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or
+              <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> · <kbd>Space</kbd> = Stop
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TELEMETRY -->
+      <div class="panel telem-panel">
+        <div class="panel-lbl">System telemetry</div>
+        <ul class="telem-list">
+          <li><span class="t-key">STATUS</span> <span class="t-val" id="t-status">STANDBY</span></li>
+          <li><span class="t-key">DRIVE MODE</span> <span class="t-val" id="t-mode">NORMAL</span></li>
+          <li><span class="t-key">SPEED</span> <span class="t-val" id="t-speed">180 PWM</span></li>
+          <li><span class="t-key">LAST COMMAND</span> <span class="t-val" id="t-cmd">—</span></li>
+          <li><span class="t-key">FLAME STATUS</span> <span class="t-val" id="t-flame"
+              style="color:var(--accent2)">CLEAR</span></li>
+          <li><span class="t-key">SOUND ALERT</span> <span class="t-val" id="t-sound">ON</span></li>
+          <li><span class="t-key">CSV RECORDS</span> <span class="t-val" id="t-csvcount">0</span></li>
+          <li><span class="t-key">UPTIME</span> <span class="t-val" id="t-uptime">00:00:00</span></li>
+          <li><span class="t-key">ALERTS</span> <span class="t-val" id="t-alerts" style="color:var(--accent2)">0</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- ══ SOUND ALERT PANEL ══ -->
+      <div class="panel" style="animation-delay:0.22s;">
+        <div class="panel-lbl">🔊 Sound alert system</div>
+        <div class="sound-panel">
+          <div class="sound-row">
+            <span class="sound-k">FLAME ALARM</span>
+            <div class="toggle-wrap">
+              <label class="toggle">
+                <input type="checkbox" id="snd-flame" checked onchange="updateSoundSettings()">
+                <span class="toggle-slider"></span>
+              </label>
+              <span class="toggle-lbl" id="lbl-flame">ON</span>
+              <div class="sound-vis" id="vis-flame">
+                <div class="sound-bar" style="height:4px"></div>
+                <div class="sound-bar" style="height:8px"></div>
+                <div class="sound-bar" style="height:14px"></div>
+                <div class="sound-bar" style="height:20px"></div>
+                <div class="sound-bar" style="height:14px"></div>
+                <div class="sound-bar" style="height:8px"></div>
+                <div class="sound-bar" style="height:4px"></div>
+              </div>
+            </div>
+          </div>
+          <div class="sound-row">
+            <span class="sound-k">GAS ALARM</span>
+            <div class="toggle-wrap">
+              <label class="toggle">
+                <input type="checkbox" id="snd-gas" checked onchange="updateSoundSettings()">
+                <span class="toggle-slider"></span>
+              </label>
+              <span class="toggle-lbl" id="lbl-gas">ON</span>
+            </div>
+          </div>
+          <div class="sound-row">
+            <span class="sound-k">PROXIMITY ALERT</span>
+            <div class="toggle-wrap">
+              <label class="toggle">
+                <input type="checkbox" id="snd-dist" checked onchange="updateSoundSettings()">
+                <span class="toggle-slider"></span>
+              </label>
+              <span class="toggle-lbl" id="lbl-dist">ON</span>
+            </div>
+          </div>
+          <div class="sound-row">
+            <span class="sound-k">VOLUME</span>
+            <div class="toggle-wrap" style="gap:10px;">
+              <input type="range" class="vol-slider" id="vol-slider" min="0" max="100" value="80"
+                oninput="updateVolume(this.value)">
+              <span class="sound-v" id="vol-val"
+                style="font-family:'Orbitron',monospace;font-size:0.6rem;color:var(--accent);min-width:28px;">80%</span>
+            </div>
+          </div>
+          <div class="sound-row">
+            <span class="sound-k">ALARM TYPE</span>
+            <select id="alarm-type"
+              style="background:var(--card);border:1px solid var(--dim);color:var(--accent2);font-family:'Orbitron',monospace;font-size:0.52rem;padding:4px 8px;border-radius:3px;outline:none;">
+              <option value="beep">BEEP PULSE</option>
+              <option value="siren">SIREN SWEEP</option>
+              <option value="horn">AIR HORN</option>
+              <option value="alarm" selected>ALARM TONE</option>
+            </select>
+          </div>
+          <div class="sound-row">
+            <span class="sound-k">STATUS</span>
+            <span class="sound-v" id="snd-status">READY</span>
+          </div>
+          <div style="margin-top:10px;">
+            <button class="cam-btn" onclick="testAlarm()" style="width:100%;justify-content:center;">
+              <i class="ti ti-volume"></i>TEST ALARM
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ CSV DATA EXPORT PANEL ══ -->
+      <div class="panel" style="animation-delay:0.24s;">
+        <div class="panel-lbl">📊 Data export (CSV)</div>
+        <div class="csv-panel">
+          <div class="csv-row"><span class="csv-k">RECORDS LOGGED</span><span class="csv-v" id="csv-count">0</span>
+          </div>
+          <div class="csv-row"><span class="csv-k">LOG INTERVAL</span>
+            <select id="csv-interval"
+              style="background:var(--card);border:1px solid var(--dim);color:var(--accent2);font-family:'Orbitron',monospace;font-size:0.52rem;padding:4px 8px;border-radius:3px;outline:none;"
+              onchange="updateCSVInterval()">
+              <option value="2">EVERY 2s</option>
+              <option value="5" selected>EVERY 5s</option>
+              <option value="10">EVERY 10s</option>
+              <option value="30">EVERY 30s</option>
+              <option value="60">EVERY 1 MIN</option>
+            </select>
+          </div>
+          <div class="csv-row"><span class="csv-k">AUTO LOGGING</span>
+            <div class="toggle-wrap">
+              <label class="toggle">
+                <input type="checkbox" id="csv-auto" checked onchange="toggleCSVAuto()">
+                <span class="toggle-slider"></span>
+              </label>
+              <span class="toggle-lbl" id="lbl-csv-auto">ON</span>
+            </div>
+          </div>
+          <div class="csv-row"><span class="csv-k">LAST SAVED</span><span class="csv-v" id="csv-last">NEVER</span></div>
+          <div class="csv-row"><span class="csv-k">FILE SIZE</span><span class="csv-v" id="csv-size">0 KB</span></div>
+          <div class="csv-row"><span class="csv-k">FLAME EVENTS</span><span class="csv-v" id="csv-flame-events">0</span>
+          </div>
+          <!-- Mini log preview -->
+          <div
+            style="margin-top:10px;background:var(--bg2);border:1px solid var(--dim);border-radius:3px;padding:8px 10px;max-height:72px;overflow-y:auto;font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--muted);line-height:1.8;"
+            id="csv-preview">
+            <span style="color:#1a4a66;">Waiting for data...</span>
+          </div>
+          <div class="csv-btn-row" style="margin-top:10px;">
+            <button class="csv-btn export-btn" onclick="exportCSV()" style="flex:1;justify-content:center;">
+              <i class="ti ti-download"></i>EXPORT CSV
+            </button>
+            <button class="csv-btn clear-btn" onclick="clearCSV()">
+              <i class="ti ti-trash"></i>CLEAR
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMMAND LOG -->
+      <div class="panel log-panel">
+        <div class="panel-lbl">Command log</div>
+        <div class="log-box" id="log-box">
+          <span class="log-entry sys">[SYS] OMNI EYE loaded. Configure ESP32 IP to begin.</span>
+        </div>
+      </div>
+
+      <!-- MINI MAP -->
+      <div class="panel map-panel">
+        <div class="panel-lbl">Path trace</div>
+        <canvas id="mini-map-canvas"></canvas>
+        <div
+          style="font-family:'Share Tech Mono',monospace;font-size:0.55rem;color:var(--muted);margin-top:8px;text-align:center;letter-spacing:.08em;">
+          ROVER MOVEMENT TRAIL — LAST 60 MOVES</div>
+      </div>
+
+    </div><!-- /dashboard -->
+
+    <footer>
+      OMNI EYE v2.0 &nbsp;|&nbsp;
+      <b>ESP32 · DHT22 · MQ2 · HC-SR04 · PIR · FLAME(IR) · ESP32-CAM · L298N</b>
+    </footer>
+
+    <div class="refresh-bar">
+      <div class="refresh-bar-fill" id="refresh-bar" style="width:100%;transition:width linear;"></div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════════════ -->
+    <script>
+      /* ════════════════════
+         CORE STATE
+      ════════════════════ */
+      let espIP = null;
+      let demoMode = false;
+      let uptimeSec = 0;
+      let movingTimer = null;
+      let alertCount = 0;
+      let flameAlertCount = 0;
+      let driveMode = 'NORMAL';
+      let speedVal = 180;
+      let logLines = [];
+      let pathPoints = [];
+      let roverPos = { x: 0, y: 0 };
+      let flameHistory = [];
+      let maxIntensity = 0;
+      let lastFlameTime = 'NEVER';
+      let snapshots = [];
+      let webcamStream = null;
+      let crosshairOn = false;
+      let nightVision = false;
+      let hudAnimId = null;
+
+      /* ════════════════════
+         CSV STATE
+      ════════════════════ */
+      let csvRows = [];
+      let csvIntervalSec = 5;
+      let csvAutoLog = true;
+      let csvLogTimer = null;
+      let csvFlameEvents = 0;
+      let lastSensorData = null;
+
+      const CSV_HEADERS = ['timestamp', 'uptime', 'temp_c', 'humidity_pct', 'gas_adc', 'motion', 'distance_cm', 'flame_front_adc', 'flame_left_adc', 'flame_right_adc', 'flame_detected', 'flame_zone', 'flame_intensity_pct', 'speed_pwm', 'drive_mode', 'command'];
+
+      /* ════════════════════
+         AUDIO STATE
+      ════════════════════ */
+      let audioCtx = null;
+      let flameAlarmTimer = null;
+      let isFlameAlarmOn = false;
+      let soundVolume = 0.8;
+
+      const DIR_DELTAS = { forward: { x: 0, y: -1 }, backward: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 }, stop: { x: 0, y: 0 } };
+      const pad = n => String(n).padStart(2, '0');
+      const rnd = (a, b, d = 1) => parseFloat((Math.random() * (b - a) + a).toFixed(d));
+      const fmtTime = s => pad(Math.floor(s / 3600)) + ':' + pad(Math.floor((s % 3600) / 60)) + ':' + pad(s % 60);
+      const nowISO = () => new Date().toISOString();
+
+      /* ════════════════════
+         MODAL
+      ════════════════════ */
+      function connectESP() {
+        const ip = document.getElementById('esp-ip').value.trim();
+        const camIP = document.getElementById('cam-ip-input').value.trim();
+        if (!ip) { alert('Please enter the ESP32 IP address.'); return; }
+        espIP = ip.startsWith('http') ? ip : 'http://' + ip;
+        demoMode = false;
+        document.getElementById('hdr-ip').textContent = ip;
+        document.getElementById('config-modal').style.display = 'none';
+        document.getElementById('mode-badge').style.display = 'none';
+        addLog('Connected to ' + ip, 'ok');
+        if (camIP) { document.getElementById('cam-url-live').value = camIP; connectCamURL(); }
+        startRefresh();
+      }
+      function startDemo() {
+        demoMode = true; espIP = null;
+        document.getElementById('hdr-ip').textContent = 'DEMO';
+        document.getElementById('config-modal').style.display = 'none';
+        document.getElementById('mode-badge').style.display = 'inline-flex';
+        addLog('Running in DEMO MODE — simulated sensor data', 'warn');
+        startRefresh();
+      }
+
+      /* ════════════════════
+         REFRESH
+      ════════════════════ */
+      function startRefresh() {
+        fetchData();
+        setInterval(fetchData, 2000);
+        animateRefreshBar();
+        startCSVTimer();
+      }
+      function animateRefreshBar() {
+        const bar = document.getElementById('refresh-bar');
+        setInterval(() => {
+          bar.style.transition = 'none'; bar.style.width = '100%';
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            bar.style.transition = 'width 2s linear'; bar.style.width = '0%';
+          }));
+        }, 2000);
+      }
+      async function fetchData() {
+        if (demoMode) {
+          const fe = Math.random() < 0.18;
+          applyData({
+            temp: rnd(24, 44, 1),
+            hum: rnd(40, 90, 1),
+            gas: parseInt(rnd(300, 3500, 0)),
+            motion: Math.random() < 0.12 ? 1 : 0,
+            distance: rnd(6, 320, 1),
+            flame_front: fe ? parseInt(rnd(0, 800, 0)) : parseInt(rnd(3000, 4095, 0)),
+            flame_left: fe && Math.random() < 0.5 ? parseInt(rnd(200, 1200, 0)) : parseInt(rnd(3000, 4095, 0)),
+            flame_right: fe && Math.random() < 0.4 ? parseInt(rnd(300, 1400, 0)) : parseInt(rnd(3000, 4095, 0))
+          });
+          return;
+        }
+        try {
+          const res = await fetch(espIP + '/data', { signal: AbortSignal.timeout(3000) });
+          const json = await res.json();
+          applyData(json);
+        } catch (e) { addLog('Fetch error: ' + e.message, 'danger'); }
+      }
+
+      /* ════════════════════
+         SENSOR DATA
+      ════════════════════ */
+      function applyData(d) {
+        lastSensorData = d;
+        const { temp, hum, gas, motion, distance } = d;
+        let criticals = [];
+
+        const tc = temp > 40 ? 'danger' : temp > 30 ? 'warn' : 'ok';
+        setVal('s-temp', temp.toFixed(1), tc);
+        setBadge('b-temp', tc, { ok: 'NORMAL', warn: 'WARNING', danger: 'DANGER' });
+        if (tc === 'danger') criticals.push('TEMP ' + temp + '°C');
+
+        document.getElementById('s-hum').textContent = hum.toFixed(1);
+        document.getElementById('bar-hum').style.width = Math.min(hum, 100) + '%';
+
+        const gc = gas > 2000 ? 'danger' : gas > 1000 ? 'warn' : 'ok';
+        setVal('s-gas', gas, gc);
+        const gBar = document.getElementById('bar-gas');
+        gBar.style.width = Math.round((gas / 4095) * 100) + '%';
+        gBar.style.background = gc === 'danger' ? '#ff4444' : gc === 'warn' ? '#ffb800' : '#00e87a';
+        setBadge('b-gas', gc, { ok: 'NORMAL', warn: 'WARNING', danger: 'DANGER' });
+        if (gc === 'danger') { criticals.push('GAS ' + gas + ' ADC'); if (document.getElementById('snd-gas').checked) playAlert('gas'); }
+
+        const motEl = document.getElementById('s-motion');
+        const motB = document.getElementById('b-motion');
+        if (motion) { motEl.textContent = 'DETECTED'; motEl.style.color = 'var(--danger)'; motB.className = 'badge danger'; motB.textContent = 'MOTION DETECTED'; addLog('PIR: Motion detected!', 'danger'); }
+        else { motEl.textContent = 'CLEAR'; motEl.style.color = 'var(--muted)'; motB.className = 'badge none'; motB.textContent = 'NO MOTION'; }
+
+        const dc = distance < 15 ? 'danger' : distance < 30 ? 'warn' : 'ok';
+        const distEl = document.getElementById('s-dist');
+        distEl.innerHTML = distance.toFixed(1) + '<span style="font-size:1rem;color:var(--muted);margin-left:4px;">cm</span>';
+        distEl.className = 'dist-big ' + (dc === 'ok' ? '' : dc);
+        const dBar = document.getElementById('bar-dist');
+        dBar.style.width = Math.round(Math.max(0, 100 - (distance / 400) * 100)) + '%';
+        dBar.style.background = dc === 'danger' ? '#ff4444' : dc === 'warn' ? '#ffb800' : '#00e87a';
+        const dBadge = document.getElementById('b-dist');
+        dBadge.className = 'badge ' + (dc === 'ok' ? 'clear' : dc);
+        dBadge.textContent = dc === 'ok' ? 'CLEAR' : dc === 'warn' ? 'WARNING' : 'DANGER';
+        document.getElementById('radar-blip').style.opacity = dc === 'ok' ? '0' : '0.9';
+        if (dc === 'danger') { criticals.push('DIST ' + distance.toFixed(1) + 'cm'); if (document.getElementById('snd-dist').checked) playAlert('prox'); }
+
+        applyFlame(d.flame_front ?? 4095, d.flame_left ?? 4095, d.flame_right ?? 4095);
+
+        const banner = document.getElementById('alert-banner');
+        if (criticals.length > 0) {
+          banner.classList.add('active');
+          document.getElementById('alert-text').textContent = '⚠  CRITICAL: ' + criticals.join(' | ');
+          alertCount++;
+          document.getElementById('t-alerts').textContent = alertCount;
+          document.getElementById('t-alerts').style.color = 'var(--danger)';
+          addLog('ALERT: ' + criticals.join(', '), 'danger');
+        } else { banner.classList.remove('active'); }
+      }
+
+      /* ════════════════════
+         FLAME
+      ════════════════════ */
+      const FLAME_THRESHOLD = 1500;
+      function adcToIntensity(adc) { return Math.round(Math.max(0, Math.min(100, ((4095 - adc) / 4095) * 100))); }
+      function adcToLevel(adc) {
+        if (adc < 400) return 'EXTREME';
+        if (adc < 800) return 'HIGH';
+        if (adc < 1200) return 'MODERATE';
+        if (adc < FLAME_THRESHOLD) return 'LOW';
+        return 'CLEAR';
+      }
+
+      function applyFlame(front, left, right) {
+        const fd = front < FLAME_THRESHOLD, ld = left < FLAME_THRESHOLD, rd = right < FLAME_THRESHOLD;
+        const anyFlame = fd || ld || rd;
+        updateZone('front', front, fd);
+        updateZone('left', left, ld);
+        updateZone('right', right, rd);
+
+        const minADC = Math.min(front, left, right);
+        const intensity = adcToIntensity(minADC);
+        flameHistory.push(intensity);
+        if (flameHistory.length > 40) flameHistory.shift();
+        if (intensity > maxIntensity) { maxIntensity = intensity; document.getElementById('fs-max').textContent = maxIntensity + '%'; }
+
+        updateGauge(intensity, anyFlame);
+
+        const zones = [fd && 'FRONT', ld && 'LEFT', rd && 'RIGHT'].filter(Boolean);
+        const zoneStr = zones.length ? zones.join('+') : 'NONE';
+
+        document.getElementById('fs-zone').textContent = zoneStr;
+        document.getElementById('fs-zone').className = 'fstat-v' + (anyFlame ? ' alert' : '');
+        document.getElementById('fs-alerts').textContent = flameAlertCount;
+        document.getElementById('fs-last').textContent = lastFlameTime;
+
+        const flameBanner = document.getElementById('flame-banner');
+        const flamePanel = document.getElementById('flame-panel');
+        const tFlame = document.getElementById('t-flame');
+
+        if (anyFlame) {
+          flameBanner.classList.add('active');
+          document.getElementById('fb-intensity').textContent = intensity + '%';
+          document.getElementById('fb-zone').textContent = zoneStr;
+          document.getElementById('fb-count').textContent = flameAlertCount;
+          document.getElementById('flame-banner-sub').textContent =
+            'Zone: ' + zoneStr + ' | Level: ' + adcToLevel(minADC) + ' | ADC: ' + minADC;
+          flamePanel.classList.add('flame-active');
+          document.body.classList.add('flame-alert');
+          tFlame.textContent = '🔥 FLAME!'; tFlame.className = 't-val alert';
+          document.getElementById('fs-status').textContent = '🔥 FLAME DETECTED';
+          document.getElementById('fs-status').className = 'fstat-v alert';
+          flameAlertCount++;
+          lastFlameTime = fmtTime(uptimeSec);
+          addLog('🔥 FLAME DETECTED — Zone: ' + zoneStr + ' | Intensity: ' + intensity + '% | ADC: ' + minADC, 'flame');
+          animateSoundBars(true);
+          if (!isFlameAlarmOn && document.getElementById('snd-flame').checked) startFlameAlarm();
+          document.getElementById('t-sound').textContent = '🔊 ALARM';
+          document.getElementById('t-sound').style.color = 'var(--flame)';
+        } else {
+          flameBanner.classList.remove('active');
+          flamePanel.classList.remove('flame-active');
+          document.body.classList.remove('flame-alert');
+          tFlame.textContent = 'CLEAR'; tFlame.className = 't-val';
+          document.getElementById('fs-status').textContent = 'MONITORING';
+          document.getElementById('fs-status').className = 'fstat-v';
+          if (isFlameAlarmOn) stopFlameAlarm();
+          document.getElementById('t-sound').textContent = 'ON';
+          document.getElementById('t-sound').style.color = 'var(--accent2)';
+          animateSoundBars(false);
+        }
+        drawFlameChart();
+      }
+
+      function updateZone(zone, adc, detected) {
+        const card = document.getElementById('fz-' + zone);
+        const title = document.getElementById('fzt-' + zone);
+        const val = document.getElementById('fzv-' + zone);
+        const raw = document.getElementById('fzr-' + zone);
+        const bar = document.getElementById('fzb-' + zone);
+        const pct = adcToIntensity(adc);
+        raw.textContent = adc;
+        bar.style.width = pct + '%';
+        if (detected) {
+          card.classList.add('detected'); title.classList.add('active');
+          val.textContent = 'FLAME'; val.className = 'fz-val detected';
+          bar.style.background = pct > 70 ? '#ff2200' : pct > 40 ? '#ff6a00' : '#ffb800';
+        } else {
+          card.classList.remove('detected'); title.classList.remove('active');
+          val.textContent = 'CLEAR'; val.className = 'fz-val';
+          bar.style.background = 'var(--accent2)';
+        }
+      }
+
+      function updateGauge(intensity, isFlame) {
+        const arc = document.getElementById('fg-arc');
+        const emoji = document.getElementById('fg-emoji');
+        const pctEl = document.getElementById('fg-pct');
+        const badge = document.getElementById('fg-badge');
+        const lbl = document.getElementById('fg-lbl');
+        const offset = 283 - (intensity / 100) * 283;
+        arc.style.strokeDashoffset = offset;
+        if (isFlame) {
+          arc.style.stroke = intensity > 70 ? '#ff2200' : intensity > 40 ? '#ff6a00' : '#ffb800';
+          emoji.textContent = intensity > 70 ? '🔥' : '⚠️';
+          badge.className = 'badge flame'; badge.textContent = intensity > 70 ? 'EXTREME' : intensity > 40 ? 'HIGH' : 'LOW';
+          lbl.textContent = 'FLAME INTENSITY';
+        } else {
+          arc.style.stroke = '#00e87a'; emoji.textContent = '🟢';
+          badge.className = 'badge ok'; badge.textContent = 'NO FLAME';
+          lbl.textContent = 'SENSOR CLEAR';
+        }
+        pctEl.textContent = intensity + '%';
+        pctEl.style.color = isFlame ? 'var(--flame)' : 'var(--accent2)';
+      }
+
+      function drawFlameChart() {
+        const canvas = document.getElementById('flame-chart');
+        const W = canvas.offsetWidth, H = canvas.offsetHeight;
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#0a1d30'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#0d2a40'; ctx.lineWidth = 0.5;
+        for (let y = 0; y < H; y += H / 4) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+        if (flameHistory.length < 2) return;
+        const stepX = W / 39;
+        ctx.beginPath();
+        flameHistory.forEach((v, i) => { const x = i * stepX, y = H - (v / 100) * H; i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+        const grad = ctx.createLinearGradient(0, 0, W, 0);
+        grad.addColorStop(0, '#00e87a55'); grad.addColorStop(0.7, '#ffb80099'); grad.addColorStop(1, '#ff6a00cc');
+        ctx.strokeStyle = grad; ctx.lineWidth = 2; ctx.stroke();
+        ctx.lineTo(flameHistory.length * stepX, H); ctx.lineTo(0, H); ctx.closePath();
+        const fillGrad = ctx.createLinearGradient(0, 0, 0, H);
+        fillGrad.addColorStop(0, '#ff6a0033'); fillGrad.addColorStop(1, 'transparent');
+        ctx.fillStyle = fillGrad; ctx.fill();
+        const threshY = H - 0.37 * H;
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = '#ffb80066'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, threshY); ctx.lineTo(W, threshY); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = '8px "Share Tech Mono"'; ctx.fillStyle = '#ffb80088'; ctx.textAlign = 'right';
+        ctx.fillText('THRESHOLD', W - 4, threshY - 3);
+      }
+
+      /* ════════════════════════════════════════
+         SOUND ALERT SYSTEM (Web Audio API)
+      ════════════════════════════════════════ */
+      function getAudioCtx() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'sine', vol = 0.5) {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(vol * soundVolume, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + duration);
+      }
+
+      function playSweep(f1, f2, duration, type = 'sawtooth', vol = 0.5) {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(f2, ctx.currentTime + duration);
+        gain.gain.setValueAtTime(vol * soundVolume, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + duration);
+      }
+
+      function playAlert(type) {
+        const alarmType = document.getElementById('alarm-type').value;
+        switch (type) {
+          case 'gas':
+            playTone(880, 0.15, 'square', 0.4);
+            setTimeout(() => playTone(880, 0.15, 'square', 0.4), 200);
+            setTimeout(() => playTone(880, 0.15, 'square', 0.4), 400);
+            break;
+          case 'prox':
+            playTone(440, 0.2, 'sine', 0.3);
+            setTimeout(() => playTone(660, 0.2, 'sine', 0.3), 250);
+            break;
+        }
+      }
+
+      function startFlameAlarm() {
+        isFlameAlarmOn = true;
+        const alarmType = document.getElementById('alarm-type').value;
+        document.getElementById('snd-status').textContent = '🔊 ALARMING';
+        document.getElementById('snd-status').style.color = 'var(--flame)';
+
+        function loop() {
+          if (!isFlameAlarmOn) return;
+          switch (alarmType) {
+            case 'beep':
+              playTone(1200, 0.1, 'square', 0.7);
+              setTimeout(() => { if (isFlameAlarmOn) playTone(1200, 0.1, 'square', 0.7); }, 150);
+              flameAlarmTimer = setTimeout(loop, 600);
+              break;
+            case 'siren':
+              playSweep(500, 1500, 0.4, 'sawtooth', 0.6);
+              setTimeout(() => { if (isFlameAlarmOn) playSweep(1500, 500, 0.4, 'sawtooth', 0.6); }, 450);
+              flameAlarmTimer = setTimeout(loop, 950);
+              break;
+            case 'horn':
+              playTone(220, 0.6, 'sawtooth', 0.8);
+              flameAlarmTimer = setTimeout(loop, 900);
+              break;
+            case 'alarm':
+            default:
+              playTone(960, 0.12, 'square', 0.7);
+              setTimeout(() => { if (isFlameAlarmOn) playTone(880, 0.12, 'square', 0.7); }, 140);
+              setTimeout(() => { if (isFlameAlarmOn) playTone(800, 0.12, 'square', 0.7); }, 280);
+              setTimeout(() => { if (isFlameAlarmOn) playTone(960, 0.12, 'square', 0.7); }, 420);
+              flameAlarmTimer = setTimeout(loop, 700);
+              break;
+          }
+        }
+        loop();
+      }
+
+      function stopFlameAlarm() {
+        isFlameAlarmOn = false;
+        if (flameAlarmTimer) clearTimeout(flameAlarmTimer);
+        document.getElementById('snd-status').textContent = 'READY';
+        document.getElementById('snd-status').style.color = '';
+      }
+
+      function testAlarm() {
+        if (isFlameAlarmOn) { stopFlameAlarm(); return; }
+        getAudioCtx();
+        startFlameAlarm();
+        addLog('Sound test triggered', 'ok');
+        setTimeout(stopFlameAlarm, 3000);
+      }
+
+      function updateVolume(v) {
+        soundVolume = parseInt(v) / 100;
+        document.getElementById('vol-val').textContent = v + '%';
+      }
+
+      function updateSoundSettings() {
+        const fOn = document.getElementById('snd-flame').checked;
+        const gOn = document.getElementById('snd-gas').checked;
+        const dOn = document.getElementById('snd-dist').checked;
+        document.getElementById('lbl-flame').textContent = fOn ? 'ON' : 'OFF';
+        document.getElementById('lbl-gas').textContent = gOn ? 'ON' : 'OFF';
+        document.getElementById('lbl-dist').textContent = dOn ? 'ON' : 'OFF';
+        document.getElementById('t-sound').textContent = (fOn || gOn || dOn) ? 'ON' : 'MUTED';
+        if (!fOn && isFlameAlarmOn) stopFlameAlarm();
+      }
+
+      /* Waveform animation */
+      let waveAnim = null;
+      function animateSoundBars(active) {
+        const vis = document.getElementById('vis-flame');
+        if (!vis) return;
+        const bars = vis.querySelectorAll('.sound-bar');
+        if (active) {
+          vis.className = 'sound-vis alarm';
+          if (!waveAnim) {
+            waveAnim = setInterval(() => {
+              bars.forEach(b => { b.style.height = Math.round(Math.random() * 22 + 2) + 'px'; });
+            }, 120);
+          }
+        } else {
+          vis.className = 'sound-vis';
+          if (waveAnim) { clearInterval(waveAnim); waveAnim = null; }
+          const heights = [4, 8, 14, 20, 14, 8, 4];
+          bars.forEach((b, i) => { b.style.height = heights[i] + 'px'; });
+        }
+      }
+
+      /* ════════════════════════════════════════
+         CSV DATA LOGGING
+      ════════════════════════════════════════ */
+      function startCSVTimer() {
+        if (csvLogTimer) clearInterval(csvLogTimer);
+        csvLogTimer = setInterval(logCSVRow, csvIntervalSec * 1000);
+      }
+
+      function updateCSVInterval() {
+        csvIntervalSec = parseInt(document.getElementById('csv-interval').value);
+        startCSVTimer();
+        addLog('CSV interval set to ' + csvIntervalSec + 's', 'sys');
+      }
+
+      function toggleCSVAuto() {
+        csvAutoLog = document.getElementById('csv-auto').checked;
+        document.getElementById('lbl-csv-auto').textContent = csvAutoLog ? 'ON' : 'OFF';
+        addLog('CSV auto-log: ' + (csvAutoLog ? 'ON' : 'OFF'), 'sys');
+      }
+
+      function logCSVRow() {
+        if (!csvAutoLog || !lastSensorData) return;
+        const d = lastSensorData;
+        const ff = d.flame_front ?? 4095, fl = d.flame_left ?? 4095, fr = d.flame_right ?? 4095;
+        const anyFlame = ff < 1500 || fl < 1500 || fr < 1500;
+        const zones = [ff < 1500 && 'FRONT', fl < 1500 && 'LEFT', fr < 1500 && 'RIGHT'].filter(Boolean);
+        const intensity = Math.round(Math.max(0, Math.min(100, ((4095 - Math.min(ff, fl, fr)) / 4095) * 100)));
+        if (anyFlame) csvFlameEvents++;
+        document.getElementById('csv-flame-events').textContent = csvFlameEvents;
+
+        const row = [
+          nowISO(),
+          fmtTime(uptimeSec),
+          (d.temp ?? '').toFixed?.(1) ?? d.temp,
+          (d.hum ?? '').toFixed?.(1) ?? d.hum,
+          d.gas ?? '',
+          d.motion ?? '',
+          (d.distance ?? '').toFixed?.(1) ?? d.distance,
+          ff, fl, fr,
+          anyFlame ? 1 : 0,
+          zones.join('+') || 'NONE',
+          intensity + '%',
+          speedVal,
+          driveMode,
+          document.getElementById('t-cmd').textContent || '—'
+        ];
+
+        csvRows.push(row);
+        updateCSVUI();
+      }
+
+      function updateCSVUI() {
+        const count = csvRows.length;
+        document.getElementById('csv-count').textContent = count;
+        document.getElementById('t-csvcount').textContent = count;
+        document.getElementById('csv-last').textContent = fmtTime(uptimeSec);
+
+        /* Estimate file size */
+        const approxBytes = (CSV_HEADERS.join(',').length + csvRows.reduce((a, r) => a + r.join(',').length + 1, 0));
+        const kb = (approxBytes / 1024).toFixed(1);
+        document.getElementById('csv-size').textContent = kb + ' KB';
+
+        /* Preview last 3 rows */
+        const preview = document.getElementById('csv-preview');
+        const last3 = csvRows.slice(-3).map(r =>
+          `<span style="color:var(--accent2);">${r[0].substring(11, 19)}</span> T:${r[2]}°C H:${r[3]}% G:${r[4]} F:${r[10] === '1' ? '<span style="color:var(--flame);">FLAME</span>' : 'CLEAR'}`
+        ).join('<br>');
+        preview.innerHTML = last3 || '<span style="color:#1a4a66;">Waiting for data...</span>';
+      }
+
+      function exportCSV() {
+        if (csvRows.length === 0) { addLog('CSV: No data to export yet', 'warn'); return; }
+        const content = [CSV_HEADERS.join(','), ...csvRows.map(r => r.join(','))].join('\n');
+        const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const ts = new Date().toISOString().replace(/[:.]/g, '-').substring(0, 19);
+        a.href = url; a.download = 'omni_eye_data_' + ts + '.csv';
+        document.body.appendChild(a); a.click();
+        document.body.removeChild(a); URL.revokeObjectURL(url);
+        addLog('CSV exported — ' + csvRows.length + ' records', 'ok');
+      }
+
+      function clearCSV() {
+        if (!confirm('Clear all ' + csvRows.length + ' CSV records?')) return;
+        csvRows = []; csvFlameEvents = 0;
+        document.getElementById('csv-flame-events').textContent = 0;
+        document.getElementById('csv-preview').innerHTML = '<span style="color:#1a4a66;">Cleared.</span>';
+        updateCSVUI();
+        addLog('CSV log cleared', 'warn');
+      }
+
+      /* ════════════════════
+         CAMERA
+      ════════════════════ */
+      function connectCamURL() {
+        const url = document.getElementById('cam-url-live').value.trim();
+        if (!url) { addLog('Camera: no URL entered', 'warn'); return; }
+        stopWebcam();
+        const img = document.getElementById('cam-img');
+        img.style.display = 'block';
+        img.src = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
+        document.getElementById('cam-offline').style.display = 'none';
+        document.getElementById('cam-live-badge').classList.add('active');
+        setCamStatus('MJPEG', 'STREAMING');
+        addLog('Camera: connecting to ' + url, 'ok');
+        startHUD();
+      }
+      function camError() {
+        document.getElementById('cam-offline').style.display = 'flex';
+        document.getElementById('cam-img').style.display = 'none';
+        document.getElementById('cam-live-badge').classList.remove('active');
+        setCamStatus('OFFLINE', 'ERROR');
+        addLog('Camera: stream error — check URL/network', 'danger');
+      }
+      async function toggleWebcam() {
+        const btn = document.getElementById('btn-webcam');
+        if (webcamStream) { stopWebcam(); btn.classList.remove('active'); return; }
+        try {
+          webcamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+          const video = document.getElementById('cam-webcam');
+          video.srcObject = webcamStream; video.style.display = 'block';
+          document.getElementById('cam-img').style.display = 'none';
+          document.getElementById('cam-offline').style.display = 'none';
+          document.getElementById('cam-live-badge').classList.add('active');
+          btn.classList.add('active');
+          setCamStatus('WEBCAM', 'LIVE');
+          addLog('Camera: webcam started', 'ok');
+          startHUD();
+        } catch (e) { addLog('Camera: webcam denied — ' + e.message, 'danger'); }
+      }
+      function stopWebcam() {
+        if (webcamStream) { webcamStream.getTracks().forEach(t => t.stop()); webcamStream = null; }
+        const v = document.getElementById('cam-webcam'); v.style.display = 'none'; v.srcObject = null;
+      }
+      function stopCamera() {
+        stopWebcam();
+        const img = document.getElementById('cam-img'); img.src = ''; img.style.display = 'none';
+        document.getElementById('cam-offline').style.display = 'flex';
+        document.getElementById('cam-live-badge').classList.remove('active');
+        document.getElementById('btn-webcam').classList.remove('active');
+        if (hudAnimId) { cancelAnimationFrame(hudAnimId); hudAnimId = null; }
+        setCamStatus('OFFLINE', 'STOPPED');
+        addLog('Camera: stopped', 'warn');
+      }
+      function setCamStatus(src, status) {
+        document.getElementById('cs-source').textContent = src;
+        document.getElementById('cs-status').textContent = status;
+        document.getElementById('cam-hud-left').textContent = 'SRC: ' + src;
+      }
+      function toggleCrosshair() {
+        crosshairOn = !crosshairOn;
+        document.getElementById('cam-crosshair').classList.toggle('active', crosshairOn);
+        document.getElementById('btn-crosshair').classList.toggle('active', crosshairOn);
+        document.getElementById('cs-xhair').textContent = crosshairOn ? 'ON' : 'OFF';
+      }
+      function toggleNightVision() {
+        nightVision = !nightVision;
+        document.getElementById('cam-viewport').classList.toggle('nightvision', nightVision);
+        document.getElementById('btn-nv').classList.toggle('active', nightVision);
+        document.getElementById('cs-nv').textContent = nightVision ? 'ON' : 'OFF';
+      }
+      function takeSnapshot() {
+        const canvas = document.createElement('canvas');
+        const img = document.getElementById('cam-img');
+        const video = document.getElementById('cam-webcam');
+        const offline = document.getElementById('cam-offline');
+        if (offline.style.display !== 'none' && offline.style.display !== '') { addLog('Snapshot: no active feed', 'warn'); return; }
+        let source = null;
+        if (video.style.display !== 'none' && webcamStream) source = video;
+        else if (img.style.display !== 'none' && img.src) source = img;
+        if (!source) { addLog('Snapshot: no active feed', 'warn'); return; }
+        canvas.width = source.videoWidth || source.naturalWidth || 640;
+        canvas.height = source.videoHeight || source.naturalHeight || 480;
+        const ctx = canvas.getContext('2d');
+        try { ctx.drawImage(source, 0, 0, canvas.width, canvas.height); }
+        catch (e) { ctx.fillStyle = '#020c16'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#2a5a78'; ctx.font = '12px Share Tech Mono'; ctx.textAlign = 'center'; ctx.fillText('MJPEG cross-origin — use webcam for snapshots', canvas.width / 2, canvas.height / 2); }
+        ctx.font = '11px "Share Tech Mono"'; ctx.fillStyle = 'rgba(0,200,240,0.65)'; ctx.textAlign = 'left';
+        ctx.fillText('OMNI-CAM  ' + fmtTime(uptimeSec), 10, canvas.height - 12);
+        ctx.textAlign = 'right'; ctx.fillText(new Date().toLocaleTimeString(), canvas.width - 10, canvas.height - 12);
+        const dataURL = canvas.toDataURL('image/png');
+        const ts = fmtTime(uptimeSec);
+        snapshots.unshift({ dataURL, ts });
+        if (snapshots.length > 4) snapshots.pop();
+        document.getElementById('cs-snaps').textContent = snapshots.length;
+        renderSnaps();
+        addLog('Snapshot captured at ' + ts, 'ok');
+      }
+      function renderSnaps() {
+        const grid = document.getElementById('snap-grid');
+        if (!snapshots.length) { grid.innerHTML = '<div class="snap-empty">NO SNAPSHOTS YET</div>'; return; }
+        grid.innerHTML = snapshots.map((s, i) => `<div class="snap-thumb" onclick="viewSnap(${i})"><img src="${s.dataURL}" alt="snap"><div class="snap-ts">${s.ts}</div></div>`).join('');
+      }
+      function viewSnap(i) {
+        const s = snapshots[i]; if (!s) return;
+        document.getElementById('snap-modal-img').src = s.dataURL;
+        document.getElementById('snap-modal-dl').href = s.dataURL;
+        document.getElementById('snap-modal').classList.add('open');
+      }
+      function startHUD() {
+        if (hudAnimId) cancelAnimationFrame(hudAnimId);
+        const canvas = document.getElementById('cam-hud');
+        const ctx = canvas.getContext('2d');
+        function draw() {
+          const vp = document.getElementById('cam-viewport');
+          canvas.width = vp.clientWidth; canvas.height = vp.clientHeight;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const W = canvas.width, H = canvas.height;
+          ctx.font = '11px "Share Tech Mono"';
+          ctx.fillStyle = 'rgba(0,200,240,0.5)'; ctx.textAlign = 'left';
+          ctx.fillText(new Date().toLocaleTimeString(), 20, 28);
+          ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(0,232,122,0.4)';
+          ctx.fillText('640×480', W - 20, 28);
+          ctx.strokeStyle = 'rgba(0,200,240,0.07)'; ctx.lineWidth = 0.5;
+          [W / 3, 2 * W / 3].forEach(x => { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); });
+          [H / 3, 2 * H / 3].forEach(y => { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); });
+          hudAnimId = requestAnimationFrame(draw);
+        }
+        draw();
+      }
+      setInterval(() => { document.getElementById('cam-hud-right').textContent = fmtTime(uptimeSec); }, 1000);
+
+      /* ════════════════════
+         DRIVE COMMANDS
+      ════════════════════ */
+      async function sendCmd(cmd) {
+        const labels = { forward: 'FORWARD', backward: 'BACKWARD', left: 'LEFT', right: 'RIGHT', stop: 'STOP' };
+        setStatus(cmd === 'stop' ? 'STOPPED' : 'MOVING');
+        document.getElementById('t-cmd').textContent = labels[cmd];
+        addLog('CMD: ' + labels[cmd] + ' | speed=' + speedVal + ' mode=' + driveMode, 'cmd');
+        updatePath(cmd);
+        if (movingTimer) clearTimeout(movingTimer);
+        if (cmd !== 'stop') movingTimer = setTimeout(() => setStatus('STANDBY'), 2200);
+        if (!demoMode && espIP) {
+          try { await fetch(espIP + '/' + cmd, { signal: AbortSignal.timeout(2000) }); }
+          catch (e) { addLog('Send error: ' + e.message, 'danger'); }
+        }
+      }
+      function setStatus(s) {
+        const pill = document.getElementById('status-pill');
+        pill.textContent = s; pill.className = 'status-pill' + (s === 'MOVING' ? ' moving' : s === 'STOPPED' ? ' stopped' : '');
+        document.getElementById('t-status').textContent = s;
+      }
+      function updateSpeed(v) { speedVal = parseInt(v); document.getElementById('speed-val').textContent = speedVal + ' / 255 PWM'; document.getElementById('t-speed').textContent = speedVal + ' PWM'; }
+      function setMode(btn, mode) {
+        driveMode = mode;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active'); document.getElementById('t-mode').textContent = mode;
+        addLog('Mode: ' + mode, 'ok');
+        if (mode === 'TURBO') { document.getElementById('speed-slider').value = 255; updateSpeed(255); }
+        if (mode === 'CAREFUL') { document.getElementById('speed-slider').value = 100; updateSpeed(100); }
+        if (mode === 'NORMAL') { document.getElementById('speed-slider').value = 180; updateSpeed(180); }
+      }
+
+      /* ════════════════════
+         LOG
+      ════════════════════ */
+      function addLog(msg, cls = 'sys') {
+        const ts = fmtTime(uptimeSec);
+        logLines.push({ ts, msg, cls });
+        if (logLines.length > 50) logLines.shift();
+        const box = document.getElementById('log-box');
+        box.innerHTML = logLines.map(l => `<span class="log-entry ${l.cls}">[${l.ts}] ${l.msg}</span>`).join('<br>');
+        box.scrollTop = box.scrollHeight;
+      }
+      function setVal(id, val, cls) { const el = document.getElementById(id); el.textContent = val; el.className = 's-val ' + cls; }
+      function setBadge(id, cls, map) { const el = document.getElementById(id); el.className = 'badge ' + cls; el.textContent = map[cls]; }
+
+      /* ════════════════════
+         UPTIME
+      ════════════════════ */
+      setInterval(() => {
+        uptimeSec++;
+        const t = fmtTime(uptimeSec);
+        document.getElementById('hdr-uptime').textContent = t;
+        document.getElementById('t-uptime').textContent = t;
+      }, 1000);
+
+      /* ════════════════════
+         MINI MAP
+      ════════════════════ */
+      function updatePath(cmd) {
+        const d = DIR_DELTAS[cmd]; roverPos.x += d.x; roverPos.y += d.y;
+        pathPoints.push({ x: roverPos.x, y: roverPos.y });
+        if (pathPoints.length > 60) pathPoints.shift();
+        drawMap();
+      }
+      function drawMap() {
+        const canvas = document.getElementById('mini-map-canvas');
+        const W = canvas.offsetWidth, H = canvas.offsetHeight;
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#0a1d30'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#0d2a40'; ctx.lineWidth = 0.5;
+        for (let x = 0; x < W; x += 20) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 0; y < H; y += 20) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+        if (pathPoints.length < 2) return;
+        const xs = pathPoints.map(p => p.x), ys = pathPoints.map(p => p.y);
+        const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+        const scale = Math.min((W - 40) / Math.max(maxX - minX, 1), (H - 40) / Math.max(maxY - minY, 1), 30);
+        const cx = W / 2 - ((minX + maxX) / 2) * scale, cy = H / 2 - ((minY + maxY) / 2) * scale;
+        const toS = p => ({ x: p.x * scale + cx, y: p.y * scale + cy });
+        ctx.beginPath(); const p0 = toS(pathPoints[0]); ctx.moveTo(p0.x, p0.y);
+        for (let i = 1; i < pathPoints.length; i++) { const p = toS(pathPoints[i]); ctx.lineTo(p.x, p.y); }
+        ctx.strokeStyle = '#00c8f055'; ctx.lineWidth = 2; ctx.stroke();
+        pathPoints.forEach((pt, i) => { const s = toS(pt); ctx.beginPath(); ctx.arc(s.x, s.y, 2, 0, Math.PI * 2); ctx.fillStyle = i === pathPoints.length - 1 ? '#00e87a' : '#00c8f033'; ctx.fill(); });
+        const last = toS(pathPoints[pathPoints.length - 1]);
+        ctx.beginPath(); ctx.arc(last.x, last.y, 6, 0, Math.PI * 2); ctx.fillStyle = '#00e87a33'; ctx.fill();
+        ctx.beginPath(); ctx.arc(last.x, last.y, 4, 0, Math.PI * 2); ctx.fillStyle = '#00e87a'; ctx.fill();
+        const first = toS(pathPoints[0]);
+        ctx.beginPath(); ctx.arc(first.x, first.y, 4, 0, Math.PI * 2); ctx.fillStyle = '#ffb80088'; ctx.fill();
+      }
+
+      /* ════════════════════
+         KEYBOARD
+      ════════════════════ */
+      const KEY_MAP = { 'w': 'forward', 'ArrowUp': 'forward', 'a': 'left', 'ArrowLeft': 'left', 'd': 'right', 'ArrowRight': 'right', 'x': 'backward', 'ArrowDown': 'backward', 's': 'stop', ' ': 'stop' };
+      window.addEventListener('keydown', e => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+        const cmd = KEY_MAP[e.key]; if (cmd) { e.preventDefault(); sendCmd(cmd); }
+      });
+
+      /* ════════════════════
+         INIT
+      ════════════════════ */
+      window.addEventListener('load', () => {
+        /* Mini map init */
+        const c = document.getElementById('mini-map-canvas');
+        c.width = c.offsetWidth; c.height = c.offsetHeight;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#0a1d30'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.strokeStyle = '#0d2a40'; ctx.lineWidth = 0.5;
+        for (let x = 0; x < c.width; x += 20) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke(); }
+        for (let y = 0; y < c.height; y += 20) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke(); }
+        ctx.font = '10px "Share Tech Mono"'; ctx.fillStyle = '#1a4a66'; ctx.textAlign = 'center';
+        ctx.fillText('AWAITING MOVEMENT DATA', c.width / 2, c.height / 2);
+        /* Flame chart init */
+        const fc = document.getElementById('flame-chart');
+        fc.width = fc.offsetWidth; fc.height = fc.offsetHeight;
+        const fctx = fc.getContext('2d');
+        fctx.fillStyle = '#0a1d30'; fctx.fillRect(0, 0, fc.width, fc.height);
+        fctx.font = '9px "Share Tech Mono"'; fctx.fillStyle = '#1a4a66'; fctx.textAlign = 'center';
+        fctx.fillText('AWAITING READINGS', fc.width / 2, fc.height / 2);
+      });
+    </script>
+  </body>
+
+  </html>
+  HTMLEOF
+  echo "Done — $(wc -l < /mnt/user-data/outputs/omni_eye_dashboard.html) lines"
